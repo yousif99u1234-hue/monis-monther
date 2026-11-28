@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ديمو مولّد الـ Runbook والـ Post-mortem · يوسف أحمد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAFAFA;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:#0A0A0A;line-height:1.7}
+a{color:#0A0A0A}a:hover{color:#444}
+p{margin:0}h1,h2,h3{margin:0}
+.pill{border-radius:999px;padding:10px 18px;font-family:inherit;font-size:14px;min-height:44px;cursor:pointer;background:#FFFFFF;color:#0A0A0A;border:1px solid #BDBDBD;font-weight:500}
+.pill.on{background:#0A0A0A;color:#FAFAFA;border-color:#0A0A0A;font-weight:700}
+.mono{font-family:'Space Grotesk',monospace}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header style="border-bottom:1px solid #E5E5E5">
+<div style="max-width:1200px;margin:0 auto;padding:20px 32px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center">
+<a href="index.html" style="font-size:15px;font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">→ رجوع للعرض</a>
+<span style="font-size:13px;color:#555">ديمو · مثال توضيحي ببيانات وهمية</span>
+</div>
+</header>
+
+<section style="background:#0A0A0A;color:#FAFAFA">
+<div style="max-width:1200px;margin:0 auto;padding:72px 32px 64px;display:flex;flex-direction:column;gap:16px">
+<span style="font-size:14px;color:#BDBDBD;font-weight:500">أداة AI · 01</span>
+<h1 style="font-size:clamp(32px,4.6vw,56px);line-height:1.25;font-weight:700;max-width:900px">مولّد الـ Runbook والـ Post-mortem</h1>
+<p style="font-size:18px;color:#D4D4D4;max-width:760px">المهندس يكتب ملاحظاته مثل ما هي، والأداة ترتبها لتقرير حادثة وخطوات عمل للفريق. تشتغل على بنيتكم الداخلية، فالملاحظات ما تطلع برا.</p>
+</div>
+</section>
+
+<section>
+<div style="max-width:1200px;margin:0 auto;padding:56px 32px 96px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+
+<div style="flex:1 1 380px;min-width:0;background:#FFFFFF;border:1px solid #E5E5E5;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box">
+<span style="font-size:14px;font-weight:700">1 · ملاحظات المهندس</span>
+<div class="mono" dir="ltr" style="background:#F5F5F5;border-radius:12px;padding:20px;font-size:14px;line-height:1.9;color:#333">02:05 alerts: osd.14 down<br>02:12 osd.15 + osd.16 down, same host stor-07<br>pgs degraded ~9%, no client errors yet<br>smart on disks = ok<br>02:40 dmesg: ens2f1 link down/up x40 (storage net)<br>ceph osd set noout<br>03:20 dc tech swapped cable + sfp<br>03:40 all 3 osds up<br>~05:00 recovery finished, health_ok<br>todo: alert on link flaps? spare sfps?</div>
+<button type="button" id="gen" style="background:#0A0A0A;color:#FAFAFA;border:0;border-radius:999px;padding:16px 28px;font-family:inherit;font-size:16px;font-weight:700;min-height:48px;cursor:pointer">ولّد التقرير</button>
+<span style="font-size:13px;color:#6B6B6B">بالنسخة الحقيقية: المهندس يلصق ملاحظاته أو يرفع ملف الـ logs.</span>
+</div>
+
+<div style="flex:1.3 1 480px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center">
+<span style="font-size:14px;font-weight:700">2 · الناتج</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button type="button" class="pill on" data-tab="pm">Post-mortem</button>
+<button type="button" class="pill" data-tab="rb">Runbook</button>
+<button type="button" class="pill on" data-lang="ar">عربي</button>
+<button type="button" class="pill" data-lang="en">EN</button>
+</div>
+</div>
+
+<div id="empty" style="border:1px dashed #BDBDBD;border-radius:16px;padding:64px 28px;text-align:center;color:#6B6B6B;font-size:16px">اضغط «ولّد التقرير» حتى تشوف الناتج</div>
+
+<div id="pm" hidden style="background:#FFFFFF;border:1px solid #E5E5E5;border-radius:16px;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;padding:18px 24px;border-bottom:1px solid #E5E5E5">
+<span id="pmTitle" style="font-weight:700;font-size:16px"></span>
+<span id="draft" style="font-size:12px;border:1px solid #BDBDBD;padding:4px 12px;border-radius:999px;color:#444"></span>
+</div>
+<div id="stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#E5E5E5"></div>
+<div id="rows" style="padding:20px 24px;display:flex;flex-direction:column;gap:14px;font-size:15px;line-height:1.8"></div>
+</div>
+
+<div id="rb" hidden style="background:#0A0A0A;color:#FAFAFA;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px">
+<span id="rbTitle" style="font-weight:700;font-size:16px"></span>
+<div id="steps" style="display:flex;flex-direction:column;gap:14px"></div>
+</div>
+
+<div style="background:#F0F0F0;border-radius:12px;padding:18px 22px;font-size:15px">الأداة تكتب المسودة بس. المهندس المسؤول يراجع ويوافق قبل ما ينحفظ التقرير بقاعدة المعرفة.</div>
+</div>
+
+</div>
+</section>
+
+<section style="background:#0A0A0A;color:#FAFAFA">
+<div style="max-width:1200px;margin:0 auto;padding:64px 32px;display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center">
+<p style="font-size:22px;font-weight:700;max-width:640px">نبنيها على ملاحظات فريقك الحقيقية، وتشتغل داخل شبكتكم.</p>
+<a href="https://wa.me/9647830134104" style="background:#FAFAFA;color:#0A0A0A;text-decoration:none;font-weight:700;padding:16px 28px;border-radius:999px;font-size:16px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center">نحجي على واتساب</a>
+</div>
+</section>
+
+<script>
+const D = {
+ ar: {
+  pmTitle:'تقرير حادثة · Ceph · stor-07', rbTitle:'Runbook · OSDs متعددة واقفة على نفس الـ host', draft:'مسودة · بانتظار المراجعة',
+  stats:[['مدة الحادثة','1h 35m'],['رجوع الصحة الكاملة','~05:00'],['تأثير على العملاء','لا يوجد']],
+  rows:[['ملخص','توقفت 3 OSDs على الـ host stor-07 وصار ~9% من الـ PGs degraded. ما صار تأثير على العملاء.'],
+   ['السبب الجذري','تذبذب متكرر بكارت الشبكة ens2f1 على شبكة التخزين بسبب كيبل أو SFP تالف. الأقراص سليمة.'],
+   ['شنو اشتغل زين','تفعيل noout بوقت مبكر منع إعادة توزيع غير ضرورية للبيانات.'],
+   ['إجراءات متابعة','تنبيه على link flapping بشبكة التخزين · مخزون SFP احتياطي بالداتا سنتر · إضافة الحالة لقاعدة المعرفة.']],
+  steps:[['تأكد إن الـ OSDs الواقفة على نفس الـ host','ceph osd tree down'],['افحص الأقراص قبل ما تفترض العطل منها','smartctl -a /dev/sdX'],
+   ['افحص شبكة التخزين على الـ host','dmesg | grep -i ens2f1'],['امنع إعادة التوزيع لحد ما تصلح المشكلة','ceph osd set noout'],
+   ['بعد تبديل الكيبل أو الـ SFP، رجّع الوضع الطبيعي وراقب','ceph osd unset noout && ceph -w']]
+ },
+ en: {
+  pmTitle:'Incident report · Ceph · stor-07', rbTitle:'Runbook · Multiple OSDs down on one host', draft:'Draft · pending review',
+  stats:[['Incident duration','1h 35m'],['Full health','~05:00'],['Client impact','None']],
+  rows:[['Summary','3 OSDs on host stor-07 went down; ~9% of PGs degraded. No client impact.'],
+   ['Root cause','Repeated link flapping on ens2f1 (storage network) from a faulty cable/SFP. Disks healthy.'],
+   ['What went well','Setting noout early prevented unnecessary data rebalancing.'],
+   ['Follow-ups','Alert on storage-network link flaps · keep spare SFPs on site · add case to knowledge base.']],
+  steps:[['Confirm the down OSDs share one host','ceph osd tree down'],['Check disks before blaming them','smartctl -a /dev/sdX'],
+   ['Check the storage network on the host','dmesg | grep -i ens2f1'],['Prevent rebalancing while you fix it','ceph osd set noout'],
+   ['After swapping cable/SFP, restore and watch','ceph osd unset noout && ceph -w']]
+ }
+};
+let st = {ready:false, tab:'pm', lang:'ar'};
+const $ = id => document.getElementById(id);
+const el = (tag, css, text) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; };
+function render(){
+ const d = D[st.lang], dir = st.lang === 'ar' ? 'rtl' : 'ltr';
+ document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === st.tab));
+ document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === st.lang));
+ $('gen').textContent = st.ready ? 'تم التوليد ✓' : 'ولّد التقرير';
+ $('empty').hidden = st.ready;
+ $('pm').hidden = !(st.ready && st.tab === 'pm');
+ $('rb').hidden = !(st.ready && st.tab === 'rb');
+ ['pm','rb'].forEach(id => $(id).dir = dir);
+ $('pmTitle').textContent = d.pmTitle; $('rbTitle').textContent = d.rbTitle; $('draft').textContent = d.draft;
+ $('stats').replaceChildren(...d.stats.map(([k,v]) => { const c = el('div','background:#FFFFFF;padding:18px 24px;display:flex;flex-direction:column;gap:4px'); c.append(el('span','font-size:13px;color:#555',k), el('span',"font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700",v)); return c; }));
+ $('rows').replaceChildren(...d.rows.map(([k,v]) => { const c = el('div','display:flex;flex-direction:column;gap:2px'); c.append(el('strong','',k), el('span','color:#333',v)); return c; }));
+ $('steps').replaceChildren(...d.steps.map(([t,cmd],i) => {
+  const r = el('div','display:flex;gap:14px;align-items:flex-start;border-top:1px solid #262626;padding-top:12px');
+  const inner = el('div','display:flex;flex-direction:column;gap:4px;min-width:0');
+  const code = el('code',"font-family:'Space Grotesk',monospace;font-size:13px;color:#D4D4D4;overflow-wrap:anywhere",cmd); code.dir = 'ltr';
+  inner.append(el('span','font-size:15px',t), code);
+  r.append(el('span',"font-family:'Space Grotesk',sans-serif;font-weight:700;color:#BDBDBD;min-width:24px",String(i+1)), inner);
+  return r;
+ }));
+}
+$('gen').onclick = () => { st.ready = true; render(); };
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { st.tab = b.dataset.tab; render(); });
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { st.lang = b.dataset.lang; render(); });
+render();
+</script>
+</body>
+</html>
